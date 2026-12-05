@@ -1,25 +1,29 @@
-// main.ts — make.fun entry: "Sell a Comb to a Bald Man in One Line"
-// (u-azazex-sell-a-comb-to-a-bald-man-in-one-line-f43277da).
-// Writes the one-line sales pitch to /output/entry.txt
-// (or $MAKEFUN_OUTPUT_DIR/entry.txt). Node 22+, standard library only.
-// No network. The line is at most 199 characters per the bounty gate.
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// Sell a Comb to a Bald Man in One Line — make.fun entry.
+// One line of sales patter, written out to the entry file the harness reads.
+// Runtime: Node 22+, no dependencies, no network access.
+import * as fs from "node:fs";
+import * as path from "node:path";
 
-// The pitch sells the comb twice: as a scalp scratcher today, and as
-// future-proofing for the day the hair grows back. One line, no claims
-// about the comb doing anything it cannot do.
-const ENTRY =
+// The pitch, agreed with the team: the comb earns its keep today as a
+// scalp scratcher, and it stays useful for the day the hair grows back.
+const PITCH =
   "Sir, this $2 comb is the perfect scalp scratcher for your head right now, and you'll be fully prepared the day your hair grows back.";
 
-// The bounty gate rejects an entry that is empty or over 199 characters,
-// so refuse to write one instead of shipping a bad file.
-if (ENTRY.length === 0 || ENTRY.length > 199) {
-  throw new Error(`entry is ${ENTRY.length} chars; limit is 199`);
+// The gate caps the line at 199 characters, so bail out loudly instead of
+// handing the judge a file the gate would reject.
+if (PITCH.length === 0) {
+  throw new Error("pitch is empty");
+}
+if (PITCH.length > 199) {
+  throw new Error(`pitch is ${PITCH.length} characters, over the 199 limit`);
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-const outPath = join(outDir, "entry.txt");
-writeFileSync(outPath, ENTRY, "utf8");
-console.log(`Wrote ${ENTRY.length} chars to ${outPath}`);
+function main(): void {
+  const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  fs.mkdirSync(dir, { recursive: true });
+  const target = path.join(dir, "entry.txt");
+  fs.writeFileSync(target, PITCH, "utf8");
+  console.log(`entry written: ${PITCH.length} chars -> ${target}`);
+}
+
+main();
